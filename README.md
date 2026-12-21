@@ -2,6 +2,12 @@
 
 Sketches para Arduino IDE para controlar o painel **P3-6432-2121-16S-D1.0** com um ESP32: testes de diagnóstico, relógio NTP e relógio com previsão do tempo.
 
+## Demonstração
+
+[![Relógio com previsão do tempo no painel LED](media/demo.gif)](media/demo.mp4)
+
+O `06_RelogioClima` rodando em uma ESP32 WROOM: relógio, tempo agora e previsão para amanhã. Clique na imagem para abrir o [vídeo completo (MP4)](media/demo.mp4).
+
 ## O painel
 
 | Código | Significado |
