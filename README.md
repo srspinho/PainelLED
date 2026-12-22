@@ -93,6 +93,7 @@ Instale pelo Gerenciador de Bibliotecas da Arduino IDE:
 - **ESP32 HUB75 LED MATRIX PANEL DMA Display** (mrfaptastic)
 - **Adafruit GFX Library**
 - **ArduinoJson** (Benoit Blanchon), **versão 7.x**. Só é necessária para o `06_RelogioClima`.
+- **arduinoFFT** (Enrique Condes), **versão 2.x**. Só é necessária para o `07_AnalisadorEspectro`.
 
 ## Configuração da IDE
 
@@ -120,6 +121,7 @@ Instale pelo Gerenciador de Bibliotecas da Arduino IDE:
 | [`04_TestadorPinos`](04_TestadorPinos) | Liga um pino por vez para conferir a ligação com multímetro |
 | [`05_RelogioNTP`](05_RelogioNTP) | Relógio com hora da internet (NTP) |
 | [`06_RelogioClima`](06_RelogioClima) | Relógio NTP + previsão do tempo (Open-Meteo) |
+| [`07_AnalisadorEspectro`](07_AnalisadorEspectro) | Analisador de espectro de áudio ambiente com 32 barras (microfone INMP441) |
 
 ### Relógio (05 e 06)
 
@@ -142,6 +144,34 @@ O painel alterna entre três telas:
 - **Amanhã** (7 s): ícone, mínima/máxima e chance de chuva.
 
 A previsão é atualizada a cada 15 minutos. A consulta usa **HTTP**, não HTTPS, porque o HTTPS causava o erro `-11` (tempo esgotado na leitura da resposta) no ESP32.
+
+### Analisador de espectro (07)
+
+Mostra o som ambiente em **32 barras finas** (1 pixel + 1 de espaço), de ~50 Hz a 16 kHz em escala logarítmica. As cores vão do verde (embaixo) ao vermelho (topo), e cada barra tem um pico branco que cai devagar. A sensibilidade se ajusta sozinha.
+
+**Funciona só na ESP32 WROOM.** A S3 Super Mini não tem pinos livres para o microfone.
+
+**Microfone: INMP441** (digital, I2S). A biblioteca do painel usa o periférico I2S1 do ESP32, e o microfone fica com o I2S0.
+
+| INMP441 | ESP32 WROOM |
+|---|---|
+| VDD | 3V3 |
+| GND | GND |
+| L/R | GND (canal esquerdo) |
+| SCK | GPIO 32 |
+| WS | GPIO 33 |
+| SD | GPIO 35 |
+
+**Sem microfone ainda?** Deixe `MODO_DEMO = true` (o padrão). O sketch gera um som sintético, uma varredura de frequência mais uma batida grave, para testar o painel. Quando o microfone chegar, mude para `MODO_DEMO = false`.
+
+Ajustes, no bloco **CONFIGURE AQUI**:
+
+- `TOPO_MINIMO_DB`: sensibilidade. Também dá para ajustar com `+` e `-` no Monitor Serial (115200).
+- `INCLINACAO_DB_OITAVA`: realce dos agudos.
+- `QUEDA_BARRA`, `QUEDA_PICO` e `SEGURA_PICO`: velocidade das barras e dos picos.
+- `DEBUG = true`: mostra os quadros por segundo e os níveis no Monitor Serial.
+
+Se as barras não se mexerem com o microfone ligado, troque `MIC_CANAL` para `I2S_STD_SLOT_RIGHT`, ou ligue o L/R do INMP441 no 3V3.
 
 ## Solução de problemas (lições aprendidas)
 
